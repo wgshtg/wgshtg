@@ -47,4 +47,4 @@ I build and maintain software with a focus on reliability, maintainability, and 
 
 ## GitHub activity
 
-[Contribution activity](https://github.com/wgshtg#contribution-activity) · [Public repositories](https://github.com/wgshtg?tab=repositories)
+[Contribution activity](https://github.com/wgshtg#js-contribution-activity) · [Public repositories](https://github.com/wgshtg?tab=repositories)
