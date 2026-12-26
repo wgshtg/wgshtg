@@ -57,9 +57,6 @@ I build enterprise applications with .NET and React. My work ranges from subscri
 
 ## Selected repositories
 
-- [authorized_store](https://github.com/wgshtg/authorized_store) — A C# API for managing stores and [filtering them by category](https://github.com/wgshtg/authorized_store/pull/25). Archived.
-- [react-bootstrap-samples](https://github.com/wgshtg/react-bootstrap-samples) — TypeScript examples of React Bootstrap tables, pagination and modal dialogs.
-- [population-statistics](https://github.com/wgshtg/population-statistics) — A Rails app for comparing age distributions across districts in New Taipei City.
 - [cms-docker-compose-template](https://github.com/wgshtg/cms-docker-compose-template) — A local Joomla development environment with MariaDB and Traefik.
 - [programming-notes](https://github.com/wgshtg/programming-notes) — Notes on databases, frameworks and developer tools.
 - [coding-style](https://github.com/wgshtg/coding-style) — Naming conventions for controllers and actions in .NET web APIs.
