@@ -25,11 +25,14 @@ I build and maintain software with a focus on reliability, maintainability, and 
 **Frontend**  
 `React` `Vite` `Bootstrap`
 
+**Identity & Access**\
+`OAuth` `Multi-factor authentication` `Role-based access control`
+
 **Cloud & Infrastructure**  
 `Azure` `AWS` `Linux` `Docker`
 
-**DevOps & Automation**  
-`Git` `GitHub` `GitLab CI/CD`
+**DevOps & Testing**\
+`Git` `GitHub` `GitLab CI/CD` `Playwright`
 
 **Observability**  
 `Prometheus` `Grafana` `Alertmanager`
@@ -42,7 +45,7 @@ I build and maintain software with a focus on reliability, maintainability, and 
 
 ## What I'm exploring
 
-- Multi-tenant architecture and data isolation
+- Data isolation patterns for multi-tenant applications
 - Infrastructure automation, GitOps, and service reliability
 - Observability and practical DevOps workflows
 - AI-assisted software development
