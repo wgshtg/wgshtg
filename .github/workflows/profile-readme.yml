@@ -1,0 +1,162 @@
+name: Profile README validation
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+    paths:
+      - README.md
+      - .github/workflows/profile-readme.yml
+      - AGENTS.md
+  push:
+    branches: [main]
+    paths:
+      - README.md
+      - .github/workflows/profile-readme.yml
+      - AGENTS.md
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: profile-readme-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-profile:
+    name: validate-profile
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Install pinned Playwright
+        run: npm install --no-save playwright@1.51.1
+      - name: Validate exact README revision and published profile
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const { chromium } = require('playwright');
+          const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
+          const base = process.env.GITHUB_REPOSITORY;
+          const pr = event.pull_request;
+          const repo = pr ? pr.head.repo.full_name : base;
+          const sha = pr ? pr.head.sha : process.env.GITHUB_SHA;
+          const published = !pr && process.env.GITHUB_REF === 'refs/heads/main';
+          assert.match(repo, /^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/);
+          assert.match(sha, /^[a-f0-9]{40}$/);
+          if (pr) {
+            assert.match(pr.body || '', /\b(?:closes?|fix(?:es)?|resolves?)\s+#\d+/i,
+              'PR description must link its issue, e.g. Closes #12');
+          }
+          const candidate = 'https://github.com/' + repo + '/blob/' + sha + '/README.md';
+          const profile = 'https://github.com/' + base.split('/')[0];
+          const normalize = s => s.replace(/\s+/g, ' ').trim();
+          function rgb(value) {
+            if (value.startsWith('#')) {
+              const h = value.length === 4 ? value.slice(1).split('').map(x=>x+x).join('') : value.slice(1);
+              return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16));
+            }
+            return (value.match(/[\d.]+/g) || []).slice(0,3).map(Number);
+          }
+          function lum(v) {
+            return rgb(v).map(x => x/255).map(x => x <= .04045 ? x/12.92 : ((x+.055)/1.055)**2.4).reduce((s,x,i)=>s+x*[.2126,.7152,.0722][i],0);
+          }
+          function contrast(fg,bg) {
+            const a=lum(fg), b=lum(bg);
+            return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+          }
+          async function open(page,url) {
+            const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
+            assert.equal(response.status(),200,'Unable to open '+url);
+            await page.locator('.markdown-body').first().waitFor({state:'visible',timeout:20000});
+          }
+          async function snapshot(page) {
+            return page.locator('.markdown-body').first().evaluate(a=>{
+              const rect=a.getBoundingClientRect();
+              const content=[...a.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,code,blockquote')];
+              const links=[...a.querySelectorAll('a')].filter(x=>x.textContent.trim());
+              const background=getComputedStyle(document.documentElement).getPropertyValue('--bgColor-default').trim();
+              return {
+                text:a.innerText.replace(/\s+/g,' ').trim(),
+                signature:content.map(e=>[e.tagName,e.textContent.replace(/\s+/g,' ').trim()]),
+                links:links.map(e=>({text:e.textContent.trim(),href:e.getAttribute('href'),url:e.href,color:getComputedStyle(e).color})),
+                width:innerWidth,articleWidth:a.clientWidth,scrollWidth:a.scrollWidth,
+                theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',
+                background,color:getComputedStyle(a).color,
+                images:a.querySelectorAll('img').length,
+                overflow:content.filter(e=>[...e.getClientRects()].some(b=>b.left<rect.left-1||b.right>rect.right+1)).map(e=>e.textContent),
+                contributionAnchor:!!document.getElementById('js-contribution-activity')
+              };
+            });
+          }
+          const sameContent=(a,b)=>JSON.stringify(a.signature)===JSON.stringify(b.signature)
+            && JSON.stringify(a.links.map(x=>x.text))===JSON.stringify(b.links.map(x=>x.text));
+          async function checkGithubLinks(links) {
+            const urls=new Set();
+            for(const link of links) {
+              assert.ok(link.href && link.href.trim(),'Empty link: '+link.text);
+              const u=new URL(link.url);
+              assert.ok(['https:','mailto:'].includes(u.protocol),'Unsupported link scheme: '+link.url);
+              if(u.hostname==='github.com' && u.protocol==='https:') {
+                u.hash=''; urls.add(u.toString());
+              }
+            }
+            for(const url of urls) {
+              const res=await fetch(url,{redirect:'follow',signal:AbortSignal.timeout(15000),headers:{'User-Agent':'profile-readme-validation'}});
+              assert.ok(res.status<400,'GitHub link failed: '+res.status+' '+url);
+              await res.body?.cancel();
+            }
+          }
+          (async()=>{
+            const browser=await chromium.launch({channel:'chrome',headless:true});
+            try {
+              const initial=await browser.newPage({viewport:{width:1366,height:900},colorScheme:'light'});
+              await open(initial,candidate);
+              const expected=await snapshot(initial);
+              assert.ok(expected.text.length>30,'README content missing');
+              assert.ok(expected.signature.some(([tag])=>tag==='H1'),'README requires a heading');
+              assert.equal(expected.images,0,'Profile stability policy: no image widgets');
+              await checkGithubLinks(expected.links);
+              await initial.close();
+              const target=published?profile:candidate;
+              console.log('Testing '+target+' against immutable revision '+sha);
+              for (const theme of ['light','dark']) {
+                for (const mobile of [true,false]) {
+                  const widths=mobile?[320,375,390,414]:[768,1366];
+                  const ctx=await browser.newContext({viewport:{width:widths[0],height:900},colorScheme:theme,isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
+                  const page=await ctx.newPage();
+                  await open(page,target);
+                  if (published) {
+                    for(let attempt=0;attempt<4;attempt++) {
+                      if(sameContent(await snapshot(page),expected)) break;
+                      if(attempt===3) throw Error('Published profile does not match merged README revision '+sha);
+                      await new Promise(r=>setTimeout(r,5000));
+                      await open(page,target);
+                    }
+                    if(expected.links.some(l=>l.url.includes('#js-contribution-activity')))
+                      await page.locator('#js-contribution-activity').waitFor({state:'attached',timeout:20000});
+                  }
+                  for(const width of widths) {
+                    await page.setViewportSize({width,height:900});
+                    await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
+                    const r=await snapshot(page);
+                    assert.equal(r.width,width);
+                    assert.equal(r.theme,theme);
+                    assert.ok(theme==='dark'?lum(r.background)<.1:lum(r.background)>.8,'Incorrect theme palette');
+                    assert.ok(sameContent(r,expected),'Rendered README content differs from candidate revision');
+                    assert.equal(r.images,0,'Image policy violated');
+                    assert.ok(r.scrollWidth<=r.articleWidth+1,'README horizontal overflow');
+                    assert.deepEqual(r.overflow,[],'Clipped README elements');
+                    assert.ok(contrast(r.color,r.background)>=4.5,'Text contrast below 4.5:1');
+                    for(const link of r.links) assert.ok(contrast(link.color,r.background)>=4.5,'Link contrast below 4.5:1: '+link.text);
+                    if(published&&expected.links.some(l=>l.url.includes('#js-contribution-activity'))) assert.ok(r.contributionAnchor,'Contribution anchor missing');
+                    console.log(JSON.stringify({mode:theme,width:r.width,articleWidth:r.articleWidth,scrollWidth:r.scrollWidth,headings:r.signature.filter(x=>/^H[1-6]$/.test(x[0])).length,labels:r.signature.filter(x=>x[0]==='CODE').length,links:r.links.length,images:r.images,overflow:r.overflow,bodyContrast:contrast(r.color,r.background),minLinkContrast:r.links.length?Math.min(...r.links.map(l=>contrast(l.color,r.background))):null,passed:true}));
+                  }
+                  await ctx.close();
+                }
+              }
+              console.log('PASS: 12/12 responsive and theme checks for '+target);
+            } finally {await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
