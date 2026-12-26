@@ -28,11 +28,14 @@ I build enterprise applications with .NET and React. My work ranges from subscri
 **Frontend**  
 `React` `Vite` `Bootstrap`
 
+**Identity & Access**\
+`OAuth` `Multi-factor authentication` `Role-based access control`
+
 **Cloud & Infrastructure**  
 `Azure` `AWS` `Linux` `Docker`
 
-**DevOps & Automation**  
-`Git` `GitHub` `GitLab CI/CD`
+**DevOps & Testing**\
+`Git` `GitHub` `GitLab CI/CD` `Playwright`
 
 **Observability**  
 `Prometheus` `Grafana` `Alertmanager`
@@ -45,7 +48,7 @@ I build enterprise applications with .NET and React. My work ranges from subscri
 
 ## What I'm exploring
 
-- Multi-tenant architecture and data isolation
+- Data isolation patterns for multi-tenant applications
 - Infrastructure automation, GitOps, and service reliability
 - Observability and practical DevOps workflows
 - AI-assisted software development
