@@ -4,22 +4,8 @@ on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, edited, ready_for_review]
-    paths:
-      - README.md
-      - README.zh-TW.md
-      - README.ja.md
-      - 'scripts/**'
-      - .github/workflows/profile-readme.yml
-      - AGENTS.md
   push:
     branches: [main]
-    paths:
-      - README.md
-      - README.zh-TW.md
-      - README.ja.md
-      - 'scripts/**'
-      - .github/workflows/profile-readme.yml
-      - AGENTS.md
   workflow_dispatch:
 
 permissions:
