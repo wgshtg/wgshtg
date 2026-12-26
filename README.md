@@ -10,11 +10,12 @@ I build enterprise applications with .NET and React. My work ranges from subscri
 
 ## Work experience
 
-- **Workflow recovery** — Built a retry mechanism that checks for an existing record so users can resume an interrupted approval without creating a duplicate.
-- **.NET compatibility** — Extended an authentication SDK to support both .NET Framework and modern .NET. Added automated tests that run sample applications against the packaged SDK.
-- **Frontend performance** — Reused filtered results across pages in a React app and added tests to catch redundant API calls.
-- **Release automation** — Configured a GitLab pipeline to promote the same Docker image that passed its security scan.
-- **Open source** — Restored [product downloads and search suggestions](https://github.com/akunzai/MageBridgeCore/pull/294) in MageBridgeCore, which connects Joomla sites to Magento stores.
+- **Enterprise applications** — Built subscription renewal and add-on features. Added access controls for draft quotes and synchronized company records with a CRM system.
+- **Identity & multi-tenancy** — Enabled users to switch organizations and set up multi-factor authentication. Applied each organization’s password policy at sign-in.
+- **System modernization** — Migrated backend services to ASP.NET Core and moved an AngularJS frontend to React. Reused filtered results across pages to avoid redundant requests.
+- **Workflows & integration** — Built tools to inspect workflow versions and execution logs. Added an Excel import step to automated workflows. Made approvals safe to retry after an interruption without creating duplicate records.
+- **Cloud & developer tools** — Deployed static assets to Azure and configured GitLab to promote the Docker image that passed its security scan. Extended an authentication SDK to support .NET Framework and modern .NET, with automated tests for both.
+- **Open source** — Restored [product downloads and search suggestions](https://github.com/akunzai/MageBridgeCore/pull/294) in MageBridgeCore, a Joomla integration for Magento. Downloads now [keep their original filenames](https://github.com/akunzai/MageBridgeCore/pull/292).
 
 ## Tech Stack
 
