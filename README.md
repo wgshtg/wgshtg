@@ -6,6 +6,14 @@
 
 I build and maintain software with a focus on reliability, maintainability, and developer experience. I enjoy connecting application development with infrastructure, automation, and operations.
 
+## Work experience
+
+- **Workflow recovery** — Built a retry mechanism that checks for an existing record so users can resume an interrupted approval without creating a duplicate.
+- **.NET compatibility** — Extended an authentication SDK to support both .NET Framework and modern .NET. Added automated tests that run sample applications against the packaged SDK.
+- **Frontend performance** — Reused filtered results across pages in a React app and added tests to catch redundant API calls.
+- **Release automation** — Configured a GitLab pipeline to promote the same Docker image that passed its security scan.
+- **Open source** — Restored [product downloads and search suggestions](https://github.com/akunzai/MageBridgeCore/pull/294) in MageBridgeCore, which connects Joomla sites to Magento stores.
+
 ## Tech Stack
 
 **Languages**  
