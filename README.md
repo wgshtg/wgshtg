@@ -1,10 +1,12 @@
 # Hi 👋, I'm Ting
 
-**Senior Software Engineer** · Software Architecture · Cloud & DevOps
+**Senior Software Engineer**
+
+Enterprise Applications · Software Architecture · Identity & Access Management · Cloud & DevOps
 
 > The developer who makes life more free and fun
 
-I build and maintain software with a focus on reliability, maintainability, and developer experience. I enjoy connecting application development with infrastructure, automation, and operations.
+I build enterprise applications with .NET and React. My work ranges from subscription management to workflow automation. I also develop shared libraries and automate the checks that help teams release changes safely.
 
 ## Work experience
 
