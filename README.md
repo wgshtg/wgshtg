@@ -1,3 +1,5 @@
+**English** · [繁體中文](./README.zh-TW.md) · [日本語](./README.ja.md)
+
 # Hi 👋, I'm Ting
 
 **Senior Software Engineer**
