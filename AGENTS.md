@@ -11,11 +11,11 @@ When editing `README.md`, Claude Code and Codex translate the changed English co
 3. Run `node scripts/profile-sync.cjs sync /absolute/path/to/pairs.json`. Omit the path when the plan is empty. The tool reuses unchanged translations and mirrors moves and deletions. If a translation already has edits, preserve them and update affected rows directly in `README.zh-TW.md` and `README.ja.md`.
 4. Review both translations for meaning and natural wording. Run `node scripts/profile-sync.cjs check` before committing. The check detects structural drift and stale rows but cannot judge translation quality. Translation-only corrections are welcome.
 
-## README change workflow
+## Repository change workflow
 
 1. Create an issue describing the reason, scope, and acceptance criteria (or use the existing relevant issue).
-2. Create a feature branch from the current `main`; do not edit `main` directly.
-3. Update the README without unrelated changes. Keep public-profile content factual and approved by the owner.
+2. Create a feature branch from the current `main`; all repository changes must go through a PR, including documentation and CI changes. Do not edit `main` directly.
+3. Update the files relevant to the issue without unrelated changes. Keep public-profile content factual and approved by the owner.
 4. Open a pull request targeting `main` with `Closes #<issue-number>` in its description. Include a summary and verification notes.
 5. Wait for **Profile README validation / validate-profile** to succeed on the exact proposed commit. Investigate failures and re-run by pushing the fix. Do not merge while checks are pending or failing.
 6. Merge only when authorized and checks pass. Confirm the automatic `main` push run succeeds on the published GitHub profile, and record the run link in the PR or issue. If publication checks fail, keep the incident visible and fix it in a follow-up PR.
@@ -30,7 +30,7 @@ When editing `README.md`, Claude Code and Codex translate the changed English co
 - Do not change validation rules or disable checks merely to make a change pass.
 - Automated mobile tests are Chrome viewport emulation, not physical iOS Safari or GitHub App testing.
 
-The workflow also supports manual runs. Its status is evidence; branch protection is a separate repository setting.
+The workflow runs on every PR targeting `main` and every push to `main`, and supports manual runs. Keep its `validate-profile` check available for branch protection; do not add path filters that skip this required check.
 
 ## Prevent recurrence
 
